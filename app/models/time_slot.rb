@@ -1,7 +1,8 @@
 class TimeSlot
   include Mongoid::Document
   include Mongoid::Timestamps
-  field :time, type: Time
 
-  belongs_to :practice_day
+  field :time, type: String
+
+  embedded_in :practice_day
 end
