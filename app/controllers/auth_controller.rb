@@ -21,15 +21,12 @@ class AuthController < ApplicationController
   end
 
   def register_patient
-    user = User.new(user_params)
-    user.role = "patient"
+    user = User.create!(user_params.merge(role: "patient"))
+    patient = Patient.create!(user: user)
+    token = JwtService.encode({ user_id: user.id.to_s, role: user.role.to_s })
 
-    if user.save
-      patient = Patient.create!(user: user)
-
-      token = JwtService.encode(user_id: user.id.to_s)
-
-      render json: {
+    render_success(
+      data: {
         token: token,
         user: {
           id: user.id.to_s,
@@ -39,12 +36,9 @@ class AuthController < ApplicationController
         patient: {
           id: patient.id.to_s
         }
-      }, status: :created
-    else
-      render json: {
-        errors: user.errors.full_messages
-      }, status: :unprocessable_entity
-    end
+      },
+      status: :created
+    )
   end
 
   private

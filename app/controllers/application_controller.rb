@@ -1,5 +1,16 @@
 class ApplicationController < ActionController::API
+  require 'active_record'
+  require 'mongoid'
   before_action :authorize_request
+
+  rescue_from ::ActiveRecord::RecordInvalid, with: :validation_error
+  rescue_from Mongoid::Errors::Validations, with: :validation_error
+  rescue_from Mongoid::Errors::MongoidError, with: :validation_error
+
+  rescue_from ::ActiveRecord::RecordNotFound, with: :not_found
+  rescue_from ActionController::ParameterMissing, with: :bad_request
+  rescue_from JWT::DecodeError, with: :unauthorized_request
+  rescue_from StandardError, with: :internal_error
 
   attr_reader :current_user
 
@@ -21,71 +32,11 @@ class ApplicationController < ActionController::API
     }, status: status
   end
 
-
-  # === SUCCESS & ERROR RESPONSE ===
-  def render_success(data: nil, message: "Success", status: :ok)
-    render json: {
-      success: true,
-      message: message,
-      data: data,
-      errors: nil
-    }, status: status
-  end
-
-  def render_error(message: "Error", errors: nil, status: :unprocessable_entity)
-    render json: {
-      success: false,
-      message: message,
-      data: nil,
-      errors: errors
-    }, status: status
-  end
-
-  rescue_from ActiveRecord::RecordNotFound do |e|
-    render_error(
-      message: "Data not found",
-      errors: e.message,
-      status: :not_found
-    )
-  end
-
-  rescue_from ActiveRecord::RecordInvalid do |e|
-    render_error(
-      message: "Validation failed",
-      errors: e.record.errors.full_messages,
-      status: :unprocessable_entity
-    )
-  end
-
-  rescue_from ActionController::ParameterMissing do |e|
-    render_error(
-      message: "Bad request",
-      errors: e.message,
-      status: :bad_request
-    )
-  end
-
-  rescue_from JWT::DecodeError do |e|
-    render_error(
-      message: "Invalid token",
-      errors: e.message,
-      status: :unauthorized
-    )
-  end
-
-  rescue_from StandardError do |e|
-    render_error(
-      message: "Internal server error",
-      errors: Rails.env.development? ? e.message : nil,
-      status: :internal_server_error
-    )
-  end
-
   private
 
   def authorize_request
     header = request.headers["Authorization"]
-    token = header.split(" ").last if header
+    token = header&.split(" ")&.last if header
 
     decoded = JwtService.decode(token)
 
@@ -94,5 +45,50 @@ class ApplicationController < ActionController::API
     else
       render json: { error: "Unauthorized" }, status: :unauthorized
     end
+  end
+
+  private
+
+  def validation_error(e)
+    errors =
+      if e.is_a?(Mongoid::Errors::Validations) && e.document
+        e.document.errors.full_messages
+      elsif e.respond_to?(:record) && e.record
+        e.record.errors.full_messages
+      else
+        [e.message]
+      end
+
+    render_error(
+      message: "Validation failed",
+      errors: errors,
+      status: :unprocessable_entity
+    )
+  end
+
+  def not_found(e)
+    render_error(message: "Data not found", errors: e.message, status: :not_found)
+  end
+
+  def bad_request(e)
+    render_error(message: "Bad request", errors: e.message, status: :bad_request)
+  end
+
+  def unauthorized_request(e)
+    render_error(message: "Unauthorized", errors: e.message, status: :unauthorized)
+  end
+
+  def internal_error(e)
+    Rails.logger.error(e.full_message)
+
+    if e.is_a?(Mongoid::Errors::Validations)
+      return validation_error(e)
+    end
+
+    render_error(
+      message: "Internal server error",
+      errors: Rails.env.development? ? e.message : nil,
+      status: :internal_server_error
+    )
   end
 end
