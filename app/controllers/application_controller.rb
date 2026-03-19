@@ -13,6 +13,7 @@ class ApplicationController < ActionController::API
   
   rescue_from PatientNotFoundError, with: :patient_not_found
   rescue_from AppointmentCreationError, with: :appointment_creation_error
+  rescue_from UnauthorizedError, with: :unauthorized_request
   
   rescue_from StandardError, with: :internal_error
 

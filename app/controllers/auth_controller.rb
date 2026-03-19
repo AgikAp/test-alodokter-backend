@@ -4,7 +4,7 @@ class AuthController < ApplicationController
   def login
     user = User.where(email: params[:email]).first
 
-    user&.authenticate(params[:password])
+    raise UnauthorizedError.new("Wrong email or password") unless user&.authenticate(params[:password])
     token = JwtService.encode(user_id: user.id.to_s)
 
     render_success(
