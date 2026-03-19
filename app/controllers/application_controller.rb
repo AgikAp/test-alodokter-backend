@@ -95,9 +95,10 @@ class ApplicationController < ActionController::API
   end
 
   def appointment_creation_error(e)
+    errors = e.errors.is_a?(Array) ? e.errors : [e.errors]
     render_error(
       message: "Failed to create appointment",
-      errors: e.errors,
+      errors: errors,
       status: :unprocessable_entity
     )
   end

@@ -33,13 +33,51 @@ class AppointmentsController < ApplicationController
     patient = Patient.find_by(user_id: current_user.id)
     raise PatientNotFoundError if patient.nil?
 
+    # Check for idempotent re-submission
+    idempotency_key = request.headers['Idempotency-Key']
+    if idempotency_key.present?
+      existing = Appointment.find_by(idempotency_key: idempotency_key)
+      if existing.present?
+        return render_success(
+          data: appointment_response(existing),
+          message: "Appointment already exists",
+          status: :ok
+        )
+      end
+    end
+
     appointment = Appointment.new(appointment_params)
     appointment.patient_id = patient.id
+    appointment.idempotency_key = idempotency_key if idempotency_key.present?
 
-    raise AppointmentCreationError.new(appointment.errors.full_messages) unless appointment.save
+    unless appointment.valid?
+      error_message = if appointment.errors.full_messages.any? { |msg| msg.include?("Doctor has an appointment") }
+                        "Doctor is not available at the requested time"
+                      else
+                        appointment.errors.full_messages.join(", ")
+                      end
+      return render_error(
+        message: "Failed to create appointment",
+        errors: [error_message],
+        status: :unprocessable_entity
+      )
+    end
+
+    unless appointment.save
+      error_message = if appointment.errors.full_messages.any? { |msg| msg.include?("Doctor has an appointment") }
+                        "Doctor is not available at the requested time"
+                      else
+                        appointment.errors.full_messages.join(", ")
+                      end
+      return render_error(
+        message: "Failed to create appointment",
+        errors: [error_message],
+        status: :unprocessable_entity
+      )
+    end
 
     render_success(
-      data: appointment,
+      data: appointment_response(appointment),
       message: "Appointment created successfully",
       status: :created
     )
@@ -49,5 +87,18 @@ class AppointmentsController < ApplicationController
 
   def appointment_params
     params.permit(:doctor_id, :date, :start_time, :end_time)
+  end
+
+  def appointment_response(appointment)
+    {
+      _id: appointment.id.to_s,
+      date: appointment.date,
+      start_time: appointment.start_time,
+      end_time: appointment.end_time,
+      doctor_id: appointment.doctor_id.to_s,
+      patient_id: appointment.patient_id.to_s,
+      created_at: appointment.created_at,
+      updated_at: appointment.updated_at
+    }
   end
 end

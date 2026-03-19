@@ -1,6 +1,7 @@
 class Appointment
   include Mongoid::Document
   include Mongoid::Timestamps
+  include Mongoid::Attributes::Dynamic
   
   belongs_to :doctor
   belongs_to :patient
@@ -8,6 +9,11 @@ class Appointment
   field :date, type: Date
   field :start_time, type: String  # Format: "HH:MM"
   field :end_time, type: String    # Format: "HH:MM"
+  field :idempotency_key, type: String  # For race condition prevention
+  field :_lock_version, type: Integer, default: 0  # Optimistic locking
+
+  index({ doctor_id: 1, date: 1 }, { name: "doctor_date_idx" })
+  index({ idempotency_key: 1 }, { unique: true, sparse: true, name: "idempotency_key_idx" })
 
   validates :doctor_id, presence: true
   validates :patient_id, presence: true
@@ -18,6 +24,8 @@ class Appointment
   validate :time_format_valid
   validate :end_time_after_start_time
   validate :no_appointment_overlap
+  
+  before_create :check_idempotency
 
   private
 
@@ -52,9 +60,19 @@ class Appointment
     
     existing.each do |apt|
       if start_time < apt.end_time && end_time > apt.start_time
-        errors.add(:base, "Time slot conflicts with existing appointment")
+        errors.add(:base, "Doctor has an appointment during this time slot")
         break
       end
+    end
+  end
+
+  private
+
+  def check_idempotency
+    # If idempotency_key is provided, check for duplicate request
+    if idempotency_key.present?
+      existing = Appointment.find_by(idempotency_key: idempotency_key)
+      raise AppointmentCreationError.new("This appointment request was already processed") if existing.present?
     end
   end
 end
