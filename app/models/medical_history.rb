@@ -4,4 +4,5 @@ class MedicalHistory
   field :disease, type: String
   field :date, type: Date
   belongs_to :patient
+  belongs_to :appointment
 end

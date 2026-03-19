@@ -11,4 +11,6 @@ class User
   has_secure_password
 
   index({ email: 1 }, { unique: true })
+
+  validates :email, presence: true, uniqueness: true
 end

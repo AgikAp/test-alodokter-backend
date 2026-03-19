@@ -43,4 +43,6 @@ end
 
 gem "mongoid", "~> 9.0"
 
-gem 'bcrypt', '~> 3.1.7'
+gem "bcrypt", "~> 3.1.7"
+
+gem "jwt"
