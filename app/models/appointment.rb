@@ -6,9 +6,12 @@ class Appointment
   belongs_to :patient
   belongs_to :time_slot
 
+  field :date, type: Date
+
   validates :doctor_id, presence: true
   validates :patient_id, presence: true
   validates :time_slot_id, presence: true
+  validates :date, presence: true
   
   validate :time_slot_exists
   validate :no_appointment_overlap
@@ -25,11 +28,17 @@ class Appointment
   end
 
   def no_appointment_overlap
-    return if time_slot_id.blank?
+    return if time_slot_id.blank? || date.blank?
     
-    existing = Appointment.where(time_slot_id: time_slot_id)
+    # Check if there's already an appointment for this doctor on this date and time
+    existing = Appointment.where(
+      doctor_id: doctor_id,
+      time_slot_id: time_slot_id,
+      date: date
+    )
+    
     existing = existing.where(:id.ne => id) if id.present?
     
-    errors.add(:base, "Time slot is already booked") if existing.exists?
+    errors.add(:base, "Time slot is already booked for this date") if existing.exists?
   end
 end

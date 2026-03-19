@@ -22,6 +22,6 @@ class AppointmentsController < ApplicationController
   private
 
   def appointment_params
-    params.permit(:doctor_id, :time_slot_id)
+    params.permit(:doctor_id, :time_slot_id, :date)
   end
 end
