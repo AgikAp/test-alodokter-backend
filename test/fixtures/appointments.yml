@@ -1,0 +1,13 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  doctor: one
+  patient: one
+  start_time: 2026-03-19 09:55:36
+  end_time: 2026-03-19 09:55:36
+
+two:
+  doctor: two
+  patient: two
+  start_time: 2026-03-19 09:55:36
+  end_time: 2026-03-19 09:55:36

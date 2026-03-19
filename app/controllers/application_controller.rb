@@ -3,7 +3,7 @@ class ApplicationController < ActionController::API
 
   attr_reader :current_user
 
-  def render_success(data: nil, message: 'Success', status: :ok)
+  def render_success(data: nil, message: "Success", status: :ok)
     render json: {
       success: true,
       message: message,
@@ -12,7 +12,7 @@ class ApplicationController < ActionController::API
     }, status: status
   end
 
-  def render_error(message: 'Error', errors: nil, status: :unprocessable_entity)
+  def render_error(message: "Error", errors: nil, status: :unprocessable_entity)
     render json: {
       success: false,
       message: message,
@@ -23,7 +23,7 @@ class ApplicationController < ActionController::API
 
 
   # === SUCCESS & ERROR RESPONSE ===
-  def render_success(data: nil, message: 'Success', status: :ok)
+  def render_success(data: nil, message: "Success", status: :ok)
     render json: {
       success: true,
       message: message,
@@ -32,7 +32,7 @@ class ApplicationController < ActionController::API
     }, status: status
   end
 
-  def render_error(message: 'Error', errors: nil, status: :unprocessable_entity)
+  def render_error(message: "Error", errors: nil, status: :unprocessable_entity)
     render json: {
       success: false,
       message: message,
@@ -43,7 +43,7 @@ class ApplicationController < ActionController::API
 
   rescue_from ActiveRecord::RecordNotFound do |e|
     render_error(
-      message: 'Data not found',
+      message: "Data not found",
       errors: e.message,
       status: :not_found
     )
@@ -51,7 +51,7 @@ class ApplicationController < ActionController::API
 
   rescue_from ActiveRecord::RecordInvalid do |e|
     render_error(
-      message: 'Validation failed',
+      message: "Validation failed",
       errors: e.record.errors.full_messages,
       status: :unprocessable_entity
     )
@@ -59,7 +59,7 @@ class ApplicationController < ActionController::API
 
   rescue_from ActionController::ParameterMissing do |e|
     render_error(
-      message: 'Bad request',
+      message: "Bad request",
       errors: e.message,
       status: :bad_request
     )
@@ -67,7 +67,7 @@ class ApplicationController < ActionController::API
 
   rescue_from JWT::DecodeError do |e|
     render_error(
-      message: 'Invalid token',
+      message: "Invalid token",
       errors: e.message,
       status: :unauthorized
     )
@@ -75,7 +75,7 @@ class ApplicationController < ActionController::API
 
   rescue_from StandardError do |e|
     render_error(
-      message: 'Internal server error',
+      message: "Internal server error",
       errors: Rails.env.development? ? e.message : nil,
       status: :internal_server_error
     )
