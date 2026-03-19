@@ -4,20 +4,20 @@ class AuthController < ApplicationController
   def login
     user = User.where(email: params[:email]).first
 
-    if user&.authenticate(params[:password])
-      token = JwtService.encode(user_id: user.id.to_s)
+    user&.authenticate(params[:password])
+    token = JwtService.encode(user_id: user.id.to_s)
 
-      render json: {
+    render_success(
+      data: {
         token: token,
         user: {
           id: user.id.to_s,
           email: user.email,
           role: user.role
         }
-      }
-    else
-      render json: { error: "Invalid email or password" }, status: :unauthorized
-    end
+      },
+      status: :ok
+    )
   end
 
   def register_patient
