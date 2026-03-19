@@ -4,41 +4,57 @@ class Appointment
   
   belongs_to :doctor
   belongs_to :patient
-  belongs_to :time_slot
 
   field :date, type: Date
+  field :start_time, type: String  # Format: "HH:MM"
+  field :end_time, type: String    # Format: "HH:MM"
 
   validates :doctor_id, presence: true
   validates :patient_id, presence: true
-  validates :time_slot_id, presence: true
   validates :date, presence: true
+  validates :start_time, presence: true
+  validates :end_time, presence: true
   
-  validate :time_slot_exists
+  validate :time_format_valid
+  validate :end_time_after_start_time
   validate :no_appointment_overlap
 
   private
 
-  def time_slot_exists
-    return if time_slot_id.blank?
+  def time_format_valid
+    [start_time, end_time].each do |time|
+      next if time.blank?
+      unless time.match?(/^\d{2}:\d{2}$/)
+        errors.add(:base, "Time format must be HH:MM")
+      end
+    end
+  end
+
+  def end_time_after_start_time
+    return if start_time.blank? || end_time.blank?
     
-    time_slot = TimeSlot.find(time_slot_id)
-    errors.add(:base, "Time slot not found") if time_slot.blank?
-  rescue Mongoid::Errors::DocumentNotFound
-    errors.add(:base, "Time slot not found")
+    if end_time <= start_time
+      errors.add(:base, "End time must be after start time")
+    end
   end
 
   def no_appointment_overlap
-    return if time_slot_id.blank? || date.blank?
+    return if doctor_id.blank? || date.blank? || start_time.blank? || end_time.blank?
     
-    # Check if there's already an appointment for this doctor on this date and time
+    # Check if there's any overlap with existing appointments
+    # Overlap occurs if: new_start < existing_end AND new_end > existing_start
     existing = Appointment.where(
       doctor_id: doctor_id,
-      time_slot_id: time_slot_id,
       date: date
     )
     
     existing = existing.where(:id.ne => id) if id.present?
     
-    errors.add(:base, "Time slot is already booked for this date") if existing.exists?
+    existing.each do |apt|
+      if start_time < apt.end_time && end_time > apt.start_time
+        errors.add(:base, "Time slot conflicts with existing appointment")
+        break
+      end
+    end
   end
 end

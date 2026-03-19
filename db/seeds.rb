@@ -1,18 +1,5 @@
 User.destroy_all
 Doctor.destroy_all
-PracticeDay.destroy_all
-
-now = Time.now()
-times = [
-  "09:30",
-  "10:00",
-  "11:00",
-  "11:30",
-  "13:00",
-  "13:30",
-  "14:00",
-  "14:30"
-]
 
 user1 = User.create!(
   name: "Dr Budi",
@@ -22,23 +9,7 @@ user1 = User.create!(
   password_confirmation: "123456"
 )
 
-doctor1 = Doctor.create!(
-  user: user1
-)
-
-
-["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"].each do |day|
-  practice_day = PracticeDay.create!(
-    doctor: doctor1,
-    day: day
-  )
-
-  times.each do |time|
-    practice_day.time_slots.create!(
-      time: time
-    )
-  end
-end
+Doctor.create!(user: user1)
 
 user2 = User.create!(
   name: "Dr Rama",
@@ -48,23 +19,7 @@ user2 = User.create!(
   password_confirmation: "123456"
 )
 
-doctor2 = Doctor.create!(
-  user: user2
-)
-
-
-["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"].each do |day|
-  practice_day = PracticeDay.create!(
-    doctor: doctor2,
-    day: day
-  )
-
-  times.each do |time|
-    practice_day.time_slots.create!(
-      time: time
-    )
-  end
-end
+Doctor.create!(user: user2)
 
 # Create test patients
 patient_user1 = User.create!(
@@ -75,7 +30,7 @@ patient_user1 = User.create!(
   password_confirmation: "123456"
 )
 
-patient1 = Patient.create!(user: patient_user1)
+Patient.create!(user: patient_user1)
 
 patient_user2 = User.create!(
   name: "Siti Nurhaliza",
@@ -85,6 +40,6 @@ patient_user2 = User.create!(
   password_confirmation: "123456"
 )
 
-patient2 = Patient.create!(user: patient_user2)
+Patient.create!(user: patient_user2)
 
-puts "Doctor and Patient seeded!"
+puts "Doctors and Patients seeded!"
