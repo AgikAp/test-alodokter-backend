@@ -10,6 +10,10 @@ class ApplicationController < ActionController::API
   rescue_from ::ActiveRecord::RecordNotFound, with: :not_found
   rescue_from ActionController::ParameterMissing, with: :bad_request
   rescue_from JWT::DecodeError, with: :unauthorized_request
+  
+  rescue_from PatientNotFoundError, with: :patient_not_found
+  rescue_from AppointmentCreationError, with: :appointment_creation_error
+  
   rescue_from StandardError, with: :internal_error
 
   attr_reader :current_user
@@ -57,8 +61,6 @@ class ApplicationController < ActionController::API
     end
   end
 
-  private
-
   def validation_error(e)
     errors =
       if e.is_a?(Mongoid::Errors::Validations) && e.document
@@ -86,6 +88,18 @@ class ApplicationController < ActionController::API
 
   def unauthorized_request(e)
     render_error(message: "Unauthorized", errors: e.message, status: :unauthorized)
+  end
+
+  def patient_not_found(e)
+    render_error(message: "Patient profile not found", status: :not_found)
+  end
+
+  def appointment_creation_error(e)
+    render_error(
+      message: "Failed to create appointment",
+      errors: e.errors,
+      status: :unprocessable_entity
+    )
   end
 
   def internal_error(e)

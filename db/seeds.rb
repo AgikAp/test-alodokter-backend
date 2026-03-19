@@ -66,4 +66,25 @@ doctor2 = Doctor.create!(
   end
 end
 
-puts "Doctor seeded!"
+# Create test patients
+patient_user1 = User.create!(
+  name: "Budi Santoso",
+  email: "budi@patient.com",
+  role: "patient",
+  password: "123456",
+  password_confirmation: "123456"
+)
+
+patient1 = Patient.create!(user: patient_user1)
+
+patient_user2 = User.create!(
+  name: "Siti Nurhaliza",
+  email: "siti@patient.com",
+  role: "patient",
+  password: "123456",
+  password_confirmation: "123456"
+)
+
+patient2 = Patient.create!(user: patient_user2)
+
+puts "Doctor and Patient seeded!"

@@ -1,0 +1,2 @@
+class PatientNotFoundError < StandardError
+end

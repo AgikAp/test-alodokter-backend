@@ -4,5 +4,5 @@ class TimeSlot
 
   field :time, type: String
 
-  embedded_in :practice_day
+  belongs_to :practice_day
 end

@@ -12,4 +12,5 @@ Rails.application.routes.draw do
   post "/register/patient", to: "auth#register_patient"
 
   resource :doctor, only: [:show]
+  resources :appointments, only: [:create]
 end

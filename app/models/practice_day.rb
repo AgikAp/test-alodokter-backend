@@ -4,6 +4,6 @@ class PracticeDay
 
   field :day, type: String
 
-  embedded_in :doctor
-  embeds_many :time_slots, cascade_callbacks: true
+  belongs_to :doctor
+  has_many :time_slots, dependent: :destroy
 end
