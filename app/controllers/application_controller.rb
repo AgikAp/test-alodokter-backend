@@ -32,6 +32,16 @@ class ApplicationController < ActionController::API
     }, status: status
   end
 
+  def authorize_patient!
+    unless current_user&.role == "patient"
+      render_error(
+        message: "Forbidden",
+        errors: "Only patient can access this resource",
+        status: :forbidden
+      )
+    end
+  end
+
   private
 
   def authorize_request

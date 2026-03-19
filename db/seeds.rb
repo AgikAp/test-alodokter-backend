@@ -3,6 +3,17 @@ Doctor.destroy_all
 PracticeDay.destroy_all
 
 now = Time.now()
+times = [
+  "09:30",
+  "10:00",
+  "11:00",
+  "11:30",
+  "13:00",
+  "13:30",
+  "14:00",
+  "14:30"
+]
+
 user1 = User.create!(
   name: "Dr Budi",
   email: "drbudi@mail.com",
@@ -15,13 +26,18 @@ doctor1 = Doctor.create!(
   user: user1
 )
 
-[ "Monday", "Tuesday", "Wednesday", "Thursday", "Friday" ].each do |day|
-  PracticeDay.create!(
+
+["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"].each do |day|
+  practice_day = PracticeDay.create!(
     doctor: doctor1,
-    day: day,
-    start_time: Time.local(now.year, now.month, now.day, 8, 0, 0),
-    end_time: Time.local(now.year, now.month, now.day, 11, 0, 0),
+    day: day
   )
+
+  times.each do |time|
+    practice_day.time_slots.create!(
+      time: time
+    )
+  end
 end
 
 user2 = User.create!(
@@ -36,13 +52,18 @@ doctor2 = Doctor.create!(
   user: user2
 )
 
-[ "Monday", "Tuesday", "Wednesday", "Thursday", "Friday" ].each do |day|
-  PracticeDay.create!(
+
+["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"].each do |day|
+  practice_day = PracticeDay.create!(
     doctor: doctor2,
-    day: day,
-    start_time: Time.local(now.year, now.month, now.day, 8, 0, 0),
-    end_time: Time.local(now.year, now.month, now.day, 11, 0, 0),
+    day: day
+  )
+
+  times.each do |time|
+    practice_day.time_slots.create!(
+      time: time
     )
+  end
 end
 
 puts "Doctor seeded!"

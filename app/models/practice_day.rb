@@ -3,8 +3,7 @@ class PracticeDay
   include Mongoid::Timestamps
 
   field :day, type: String
-  field :start_time, type: Time
-  field :end_time, type: Time
 
   belongs_to :doctor
+  has_many :time_slots, dependent: :destroy
 end
