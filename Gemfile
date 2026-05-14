@@ -41,7 +41,7 @@ group :development, :test do
   gem "rubocop-rails-omakase", require: false
 end
 
-gem "mongoid", "~> 9.0"
+gem "mongoid", "~> 9.1"
 
 gem "bcrypt", "~> 3.1.7"
 
